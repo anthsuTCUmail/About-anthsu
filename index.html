@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="許峻嘉教授個人立體書網頁｜慈濟大學國際數位媒體科技學士學位學程教授，專長 XR 互動設計、多媒體與遊戲程式、交通安全模擬、臨床醫學數位人文與 2025/2026 國家新創獎研究。">
+  <title>許峻嘉 教授｜學術微縮立體書個人網頁</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./lib/vendor/three/three.module.js",
+        "papercraft/": "./"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Cardstock Book-Cover Loader (fades open when window.__papercraft.ready) -->
+  <div class="book-cover" id="bookCover" aria-live="polite">
+    <div class="cover-frame">
+      <p class="cover-kicker">Academic Pop-up Portfolio</p>
+      <h1 class="cover-title">許峻嘉 教授</h1>
+      <p class="cover-sub">慈濟大學 國際數位媒體科技學士學位學程<br>XR 互動設計 · 交通安全模擬 · 臨床醫學數位人文</p>
+      <p class="cover-status" id="coverStatus">正在手工摺疊立體書園區…</p>
+    </div>
+  </div>
+
+  <!-- Quiet Top Cardstock Header & Controls -->
+  <header class="top-bar paper-chrome">
+    <div class="brand-card">
+      <p class="brand-name">許峻嘉 教授 <span style="font-weight:400;font-size:0.82rem;color:var(--ink-soft);">Prof. Chun-Chia Hsu</span></p>
+      <p class="brand-meta">慈濟大學 國際數位媒體科技學士學位學程 · 國立中央大學機械工程博士</p>
+    </div>
+    <div class="top-actions" role="toolbar" aria-label="檢視控制">
+      <button type="button" class="paper-btn" id="btnOverview">全景總覽</button>
+      <button type="button" class="paper-btn" id="btnReader">完整文字目錄</button>
+      <button type="button" class="paper-btn" id="btnPause">暫停動態</button>
+    </div>
+  </header>
+
+  <!-- Bottom Chapter Index Tabs -->
+  <nav class="chapter-dock paper-chrome" aria-label="立體書園區章節導覽">
+    <p class="dock-hint" id="dockHint">點擊 3D 紙雕建築或下方紙籤探索各章節 · 拖曳微調視角</p>
+    <div class="chapter-tabs" id="chapterTabs"></div>
+  </nav>
+
+  <!-- Native <dialog closedby="any"> Paper Detail Sheet -->
+  <dialog id="detailDialog" class="paper-sheet-dialog" closedby="any" aria-labelledby="detailTitle">
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <div>
+          <span class="sheet-kicker" id="detailKicker"></span>
+          <h1 class="sheet-title" id="detailTitle">章節標題</h1>
+          <p class="sheet-subtitle" id="detailSub"></p>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="paper-btn" autofocus aria-label="關閉紙卡">關閉 ✕</button>
+        </form>
+      </div>
+      <div class="sheet-body" id="detailBody"></div>
+      <div class="sheet-foot">
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="paper-btn" id="btnPrevChapter">← 上一站</button>
+          <button type="button" class="paper-btn" id="btnNextChapter">下一站 →</button>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="paper-btn is-primary">返回立體書園區</button>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Full Reader / Print Dialog -->
+  <dialog id="readerDialog" class="paper-sheet-dialog" closedby="any" aria-labelledby="readerTitle">
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <div>
+          <span class="sheet-kicker" style="background:var(--accent-xr);">Plain Paper Reader</span>
+          <h1 class="sheet-title" id="readerTitle">許峻嘉 教授｜完整學術資料總覽</h1>
+          <p class="sheet-subtitle">提供快速閱讀、搜尋與友善列印（未公開個人照片與私人個資）</p>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="paper-btn" autofocus aria-label="關閉總覽">關閉 ✕</button>
+        </form>
+      </div>
+      <div class="sheet-body" id="readerBody"></div>
+    </div>
+  </dialog>
+
+  <!-- Semantic HTML SEO & No-JS Accessible Summary -->
+  <main class="sr-only" aria-label="許峻嘉教授個人網頁文字索引">
+    <h1>許峻嘉 教授（Prof. Chun-Chia Hsu）個人網頁</h1>
+    <p>慈濟大學 國際數位媒體科技學士學位學程教授，國立中央大學機械工程研究所博士（2004）。曾任教於龍華科技大學多媒體與遊戲發展科學系、文化創意與數位媒體設計系。</p>
+    <p>專長領域：XR 互動設計、VR/AR/MR 應用開發、多媒體與遊戲程式設計、機電整合、ECMO 模擬演練、3D 數位與 4D 體積掃描、用路人模擬器、交通安全教育、AI 輔助英語學習。</p>
+    <p>學術統計：期刊論文 16 篇、研討會論文 39 篇、交通部運輸研究所專書及研究報告 12 件、國科會計畫 26 件（主持 12、共同主持 14）、政府／醫療／業界委託計畫 35 件（合計 78,465,910 元）、發明專利 2 件（I906034 虛擬實境導入葉克膜訓練、I496709 汽車駕駛行為分析系統）與新型專利 6 件。</p>
+    <p>重要得獎：2026 年第 23 屆國家新創獎臨床新創獎（虛擬實境導入跨專業團隊訓練平台 - 可評量之 ECMO 模擬訓練系統）、2026 年度國家新創精進獎（立體 3D 浮影數位醫學解剖教學創新計畫）、2025 年第 22 屆國家新創獎臨床新創獎（立體 3D 浮影數位醫學解剖教學創新計畫）、113 年交通部運輸研究所合作研究計畫成果評估佳作。</p>
+    <p>隱私原則：本個人網頁未公開個人照片、簽名、身分證字號、住址與聯絡電話。</p>
+  </main>
+
+  <script type="module" src="./scene.js"></script>
+  <script type="module" src="./ui.js"></script>
+</body>
+</html>
