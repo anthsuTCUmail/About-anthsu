@@ -2,17 +2,17 @@
  * Zero #000 or #fff; ink on warm parchment cardstock with cut-edge lip, thickness edge, contact & cast shadows.
  */
 :root {
-  --ink: #2d221a;
-  --ink-soft: rgba(45, 34, 26, 0.78);
-  --ink-line: rgba(45, 34, 26, 0.42);
-  --page: #efe4cd;
-  --page-deep: #e4d6b8;
-  --core: #f7f0e2;
-  --edge: #cfc0a0;
-  --surround: #d5cfbe;
-  --accent: #b6583e;
-  --accent-xr: #38647d;
-  --accent-med: #3b7c73;
+  --ink: #242b32;
+  --ink-soft: rgba(36, 43, 50, 0.78);
+  --ink-line: rgba(36, 43, 50, 0.38);
+  --page: #efeae0;
+  --page-deep: #e4ded0;
+  --core: #f6f3ec;
+  --edge: #cbc5b8;
+  --surround: #d4dcd4;
+  --accent: #246b8e;
+  --accent-xr: #2e6482;
+  --accent-med: #2d7d7a;
   --accent-gold: #b88224;
   --accent-amber: #b36b2c;
 

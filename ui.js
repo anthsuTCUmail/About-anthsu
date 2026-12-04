@@ -120,7 +120,6 @@ function renderChapterBody(id) {
                 <span class="badge-pill">${esc(p.org)}</span>
                 <span>${esc(p.role)}</span>
                 <span>${esc(p.period)}</span>
-                <span>經費：NT$ ${esc(p.amount)}</span>
               </div>
             </li>
           `).join('')}
@@ -202,7 +201,6 @@ function renderSubtab(key) {
           <span class="badge-pill">${esc(p.org)}</span>
           <span>${esc(p.role)}</span>
           <span>${esc(p.period)}</span>
-          <span>NT$ ${esc(p.amount)}</span>
         </div>
       </li>`).join('')}</ul>`;
   } else if (key === 'nstc-pi' || key === 'nstc-co') {
@@ -210,7 +208,7 @@ function renderSubtab(key) {
     panel.innerHTML = `<ul class="record-list">${list.map((p) => `
       <li class="record-item">
         <div class="record-title">${esc(p.code)} · ${esc(p.title)}</div>
-        <div class="record-meta"><span>${esc(p.period)}</span><span>經費：NT$ ${esc(p.amount)}</span></div>
+        <div class="record-meta"><span>${esc(p.period)}</span></div>
       </li>`).join('')}</ul>`;
   } else if (key === 'awards') {
     panel.innerHTML = `<ul class="record-list">${PROFILE.awards.map((a) => `
@@ -314,9 +312,9 @@ function populateReader() {
       ${ch.id === 'traffic-safety'
         ? `<p>${esc(PROFILE.projects.summary)}</p>
            <h3>近年政府／醫療／產學委託計畫（前 12 件）</h3>
-           <ul class="record-list">${PROFILE.projects.govIndustry.slice(0, 12).map((p) => `<li class="record-item"><strong>${esc(p.code)}</strong> ${esc(p.title)}（${esc(p.org)}｜${esc(p.role)}｜${esc(p.period)}｜NT$ ${esc(p.amount)}）</li>`).join('')}</ul>
+           <ul class="record-list">${PROFILE.projects.govIndustry.slice(0, 12).map((p) => `<li class="record-item"><strong>${esc(p.code)}</strong> ${esc(p.title)}（${esc(p.org)}｜${esc(p.role)}｜${esc(p.period)}）</li>`).join('')}</ul>
            <h3 style="margin-top:0.85rem;">國科會主持計畫（12 件）</h3>
-           <ul class="record-list">${PROFILE.projects.nstcPI.map((p) => `<li class="record-item"><strong>${esc(p.code)}</strong> ${esc(p.title)}（${esc(p.period)}｜NT$ ${esc(p.amount)}）</li>`).join('')}</ul>`
+           <ul class="record-list">${PROFILE.projects.nstcPI.map((p) => `<li class="record-item"><strong>${esc(p.code)}</strong> ${esc(p.title)}（${esc(p.period)}）</li>`).join('')}</ul>`
         : ch.id === 'awards-pubs'
         ? `<h3>個人得獎與榮譽</h3>
            <ul class="record-list">${PROFILE.awards.map((a) => `<li class="record-item"><strong>${esc(a.year)}</strong> ${esc(a.title)} — ${esc(a.detail)}</li>`).join('')}</ul>

@@ -1,17 +1,18 @@
-// Prof. Chun-Chia Hsu — Academic Pop-up Campus (3D Papercraft Scene)
+// Prof. Chun-Chia Hsu — Hualien Tzu Chi University × Qingshui Cliff × Qixingtan Pop-up Campus
 // Route A: 100% procedural cardstock diorama (zero personal photos / PII).
-// Interaction: Chapter / Hotspot click navigation with smooth camera glide.
 import * as THREE from 'three';
 import * as P2 from 'papercraft/lib/paperkit-2d.js';
-import { clusterLayout } from 'papercraft/lib/paperkit-3d.js';
+import { makeCard, clusterLayout } from 'papercraft/lib/paperkit-3d.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
 import { createHarness } from './harness.js';
 import { PROFILE } from './data/profile.js';
 import {
-  C, moundPts, ridgePts,
-  buildMainHall, buildXRStudio, buildTrafficLab, buildMedicalPavilion, buildHonorPavilion, buildAwardTrophy, buildPostKiosk,
+  C, cliffPts,
+  buildTzuChiMainHall, buildTzuChiSideWing, campusFlags,
+  buildXRStudio, buildTrafficLab, buildMedicalPavilion, buildHonorPavilion, buildAwardTrophy, buildPostKiosk,
+  pebbleCairn, paintQingshuiCliff, paperCloud,
   camphorTree, coastalCypress, floweringShrubNode, grassTuft, flowerBed, coastalRock,
-  miniCar, miniScooter, miniBicycle, trafficSignal, xrTotem, campusLamp, campusBench, bookLectern, postBox, directionalSign, safetyCone, xrBeaconMast, paintMountainSail,
+  miniCar, miniScooter, miniBicycle, trafficSignal, xrTotem, campusLamp, campusBench, bookLectern, postBox, directionalSign, safetyCone, xrBeaconMast,
 } from './pieces.js';
 
 const Q = new URLSearchParams(location.search);
@@ -21,50 +22,53 @@ const REDUCED_MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 if (IS_CAPTURE) document.body.classList.add('is-capture');
 
-// ---- 1. Leading line: curving Campus Research Avenue & Traffic-Safety Test Track (bends twice in view) -------------
-const roadX = (z) => -2.2 + Math.sin(z * 0.12 + 0.5) * 7.8 + Math.sin(z * 0.21 - 0.8) * 3.4;
+// ---- 1. Sweeping Hualien Coastline (Qixingtan) & Curving Campus Research Avenue ------------------------------------
+// Shoreline curves along the right side & wraps gently into a bay toward the upper right (Images #3 & #4)
+const shoreX = (z) => 16.4 + z * 0.24 + Math.sin(z * 0.12 + 0.5) * 2.6;
+// Curving Campus Research Avenue & Traffic Safety Test Track bending cleanly between Main Hall and coast
+const roadX = (z) => 0.7 + Math.sin(z * 0.13 + 0.35) * 3.1 + Math.sin(z * 0.22 - 0.7) * 1.5;
 
-// ---- 2. Create harness (custom Hualien morning daylight & teal-safe grade) -----------------------------------------
-const OVERVIEW = { target: [0, 1.6, -5.5], dist: 64, yaw: 0, pitch: 47 };
+// ---- 2. Create harness (crisp Hualien blue-sky sunshine, cool cotton stock, vivid Pacific turquoise) ---------------
+const OVERVIEW = { target: [-0.8, 1.8, -5.2], dist: 65, yaw: 0, pitch: 46 };
 const H = createHarness({
   ground: C.ground,
-  stock: '#f5efe4',
+  stock: '#f3f6f8',
   bounds: { x0: -68, x1: 68, z0: -66, z1: 42 },
-  view: { pitch: OVERVIEW.pitch, dist: OVERVIEW.dist, target: OVERVIEW.target, fov: 26, closer: 1.28 },
-  testView: { dist: 34, target: [1.5, 1.8, -5.5] },
-  subject: [-1, -5],
+  view: { pitch: OVERVIEW.pitch, dist: OVERVIEW.dist, target: OVERVIEW.target, fov: 26, closer: 1.26 },
+  testView: { dist: 34, target: [1.0, 1.8, -5.5] },
+  subject: [-4.2, -5.5],
   rotate: true,
   roam: !IS_MOBILE,
   autoOpen: true,
   crossTurn: 26,
   light: {
-    key: '#ffe5c4',
+    key: '#fff2df',
     keyIntensity: 3.05,
-    keyDir: [-0.82, 0.96, 0.52],
-    fill: '#e6e0d4',
-    fillIntensity: 0.72,
-    sky: '#f8f2e6',
-    ground: '#a39986',
-    skyIntensity: 0.36,
-    leak: '#6d5442',
+    keyDir: [-0.8, 0.96, 0.54],
+    fill: '#cfe4f5',
+    fillIntensity: 0.76,
+    sky: '#d9eeff',
+    ground: '#8f9fa8',
+    skyIntensity: 0.42,
+    leak: '#4a647a',
     softness: 0.24,
-    maxPenumbra: 1.2,
-    shadowExtent: 54,
+    maxPenumbra: 1.15,
+    shadowExtent: 56,
   },
   lens: {
-    haze: '#cfc9b8',
-    hazeStart: 38,
-    hazeEnd: 102,
-    hazeAmount: 0.26,
-    focusBand: 0.31,
+    haze: '#8bc0e4',
+    hazeStart: 36,
+    hazeEnd: 94,
+    hazeAmount: 0.36,
+    focusBand: 0.32,
     ramp: 0.3,
-    maxBlur: 16,
-    tint: [1.015, 0.992, 0.985],
-    saturation: 1.02,
-    greenDesat: 0.1,
-    exposure: 0.84,
-    contrast: 1.16,
-    vignette: 0.03,
+    maxBlur: 15,
+    tint: [0.995, 1.0, 1.025],
+    saturation: 1.06,
+    greenDesat: 0.04,
+    exposure: 0.85,
+    contrast: 1.14,
+    vignette: 0.025,
   },
 });
 
@@ -72,95 +76,141 @@ const { flags } = H;
 let RES = IS_MOBILE ? 0.76 : 1.0;
 const popup = (pts, paint, o = {}) => H.popup(pts, paint, { res: RES, ...o });
 
-// Landmark coordinates (balanced arc inside the sharp-to-mid band; all 6 clearly visible in overview)
+// 6 Interactive Landmarks positioned cleanly on the campus side with unobstructed Qixingtan coast on the right
 const LANDMARKS = {
-  about:            { x: -1.0,  z: -5.8,  r: 5.2 }, // Main Academic Hall
-  'xr-teaching':    { x: -13.8, z: -8.8,  r: 4.8 }, // XR & Volumetric Studio
-  'traffic-safety': { x: 12.6,  z: 0.0,   r: 5.4 }, // Traffic Safety Simulator Bay
-  'medical-patents':{ x: 12.2,  z: -11.8, r: 5.0 }, // Medical Digital Humanities & ECMO Pavilion
-  'awards-pubs':    { x: -11.4, z: 0.8,   r: 4.6 }, // National Innovation Honor Pavilion
-  contact:          { x: 1.4,   z: 3.8,   r: 3.8 }, // Campus Post & Info Kiosk
+  about:            { x: -5.6,  z: -6.0,  r: 5.5 }, // Tzu Chi University Main Hall
+  'xr-teaching':    { x: -16.8, z: -8.6,  r: 4.8 }, // XR & Volumetric Studio
+  'medical-patents':{ x: 6.2,   z: -10.8, r: 4.8 }, // Medical Digital Humanities & ECMO Pavilion
+  'traffic-safety': { x: 6.2,   z: 0.4,   r: 5.2 }, // Traffic Safety Simulator Bay
+  'awards-pubs':    { x: -14.2, z: 1.6,   r: 4.5 }, // National Innovation Honor Pavilion
+  contact:          { x: -3.8,  z: 4.4,   r: 3.8 }, // Campus Post & Info Kiosk
 };
 
-// Register named spots for capture.py QA
 for (const [id, L] of Object.entries(LANDMARKS)) H.spots[id] = [L.x, L.z];
 
-// ---- 3. Printed ground: limestone-parchment campus, curving safety track, crosswalks & plazas ----------------------
+// ---- 3. Printed Ground: Tzu Chi Interlocking Stone Plaza, Curving Road, Qixingtan Pebble Beach & Pacific Ocean -----
 H.printGround(({ g, ppu, X, Z, rnd, washes, torn, band, ribbon, drifts }) => {
-  washes([C.washSage, C.washSage, C.washSand, C.washSand, '#d5cfb9']);
+  const { x1, z0, z1 } = H.bounds;
+  washes([C.washGrass, C.washGrass, C.washSand, '#cbd6ca', '#dce2da']);
 
-  // Torn-paper courtyard plazas under each landmark (soft travertine paper circles)
-  const plaza = (cx, cz, rx, rz) => {
-    const pts = Array.from({ length: 28 }, (_, i) => {
-      const a = (i / 28) * Math.PI * 2;
-      const w = 1 + 0.06 * Math.sin(a * 3 + cx) + 0.04 * Math.cos(a * 5 + cz);
+  // Helper: polygon from an x(z) shoreline out to the far-right sheet edge
+  const seaPoly = (offsetFn) => {
+    const pts = [];
+    for (let z = z0; z <= z1; z += 0.8) pts.push([shoreX(z) + offsetFn(z), z]);
+    pts.push([x1 + 2, z1], [x1 + 2, z0]);
+    return pts;
+  };
+
+  // --- A. Qixingtan Pebble Beach (礫灘 — Images #2 & #3) ---
+  torn(seaPoly((z) => -5.4 + Math.sin(z * 0.35) * 0.45), C.pebbleBase, 'rgba(235,238,236,0.72)');
+  // Richly printed multi-tone rounded Hualien river pebbles across the beach band
+  const pebbleCols = [C.pebbleDark, C.pebbleMid, '#69747c', '#aeb5b9', C.pebbleLight, '#7e8682'];
+  for (let k = 0; k < 4200; k++) {
+    const pz = z0 + rnd() * (z1 - z0);
+    const sx = shoreX(pz);
+    const px = sx - 5.2 + rnd() * 5.8;
+    const rx = (0.09 + rnd() * 0.16) * ppu;
+    const ry = rx * (0.55 + rnd() * 0.3);
+    g.fillStyle = P2.rgba(pebbleCols[Math.floor(rnd() * pebbleCols.length)], 0.72 + rnd() * 0.24);
+    g.beginPath();
+    g.ellipse(X(px), Z(pz), rx, ry, rnd() * Math.PI, 0, Math.PI * 2);
+    g.fill();
+  }
+
+  // --- B. Qixingtan Pacific Ocean (漸層太平洋 + 白色碎浪花 — Images #2, #3, #4) ---
+  // Outer creamy white surf foam band right along the pebbles
+  torn(seaPoly((z) => 0.15 + Math.sin(z * 0.7) * 0.28), C.foam, 'rgba(248,252,254,0.95)');
+  // Shallow vivid Pacific turquoise
+  torn(seaPoly((z) => 1.35 + Math.sin(z * 0.5 + 1.2) * 0.3), C.seaShallow, 'rgba(242,248,252,0.85)');
+  // Mid cerulean Pacific blue
+  torn(seaPoly((z) => 6.2 + Math.sin(z * 0.35 + 2.1) * 0.65), C.seaMid, 'rgba(190,232,244,0.42)');
+  // Deep Pacific cobalt blue far offshore
+  torn(seaPoly((z) => 13.5 + Math.sin(z * 0.25 + 0.8) * 0.9), C.seaDeep, 'rgba(130,192,226,0.28)');
+
+  // Crisp lacy surf foam dashes & horizontal cut-paper wave ripples
+  g.lineCap = 'round';
+  for (let k = 0; k < 240; k++) {
+    const pz = z0 + rnd() * (z1 - z0);
+    const sx = shoreX(pz);
+    const px = sx + 0.55 + rnd() * 1.6;
+    const r = (0.12 + rnd() * 0.22) * ppu;
+    g.fillStyle = P2.rgba(C.foam, 0.78);
+    g.beginPath(); g.ellipse(X(px), Z(pz), r * 0.75, r * 1.5, 0.15, 0, Math.PI * 2); g.fill();
+  }
+  for (let k = 0; k < 260; k++) {
+    const pz = z0 + rnd() * (z1 - z0);
+    const px = shoreX(pz) + 2.2 + rnd() * 24;
+    const len = (0.7 + rnd() * 1.4) * ppu;
+    g.strokeStyle = px < shoreX(pz) + 9 ? P2.rgba(C.foam, 0.72) : P2.rgba('#bfe4f4', 0.55);
+    g.lineWidth = (0.08 + rnd() * 0.05) * ppu;
+    g.beginPath();
+    g.moveTo(X(px) - len * 0.3, Z(pz));
+    g.quadraticCurveTo(X(px), Z(pz) - 0.12 * ppu, X(px) + len * 0.3, Z(pz) + 0.2 * ppu);
+    g.stroke();
+  }
+
+  // --- C. Tzu Chi University Interlocking Grey Stone Courtyard Pavers (Image #1!) ---
+  const paverPlaza = (cx, cz, w, d) => {
+    const pts = [
+      [cx - w / 2, cz - d / 2], [cx + w / 2, cz - d / 2],
+      [cx + w / 2, cz + d / 2], [cx - w / 2, cz + d / 2],
+    ];
+    torn(pts, C.paverBase, 'rgba(244,246,244,0.8)');
+    g.save();
+    g.beginPath();
+    g.rect(X(cx - w / 2 + 0.3), Z(cz - d / 2 + 0.3), (w - 0.6) * ppu, (d - 0.6) * ppu);
+    g.clip();
+    const step = 0.55;
+    g.strokeStyle = P2.rgba(C.paverDark, 0.42);
+    g.lineWidth = 0.05 * ppu;
+    for (let z = cz - d / 2; z <= cz + d / 2; z += step) {
+      g.beginPath(); g.moveTo(X(cx - w / 2), Z(z)); g.lineTo(X(cx + w / 2), Z(z)); g.stroke();
+    }
+    for (let x = cx - w / 2; x <= cx + w / 2; x += step) {
+      g.beginPath(); g.moveTo(X(x), Z(cz - d / 2)); g.lineTo(X(x), Z(cz + d / 2)); g.stroke();
+    }
+    g.restore();
+  };
+
+  const softPlaza = (cx, cz, rx, rz) => {
+    const pts = Array.from({ length: 24 }, (_, i) => {
+      const a = (i / 24) * Math.PI * 2;
+      const w = 1 + 0.06 * Math.sin(a * 3 + cx);
       return [cx + Math.cos(a) * rx * w, cz + Math.sin(a) * rz * w];
     });
-    torn(pts, P2.rgba(C.plaza, 0.88), 'rgba(252,246,232,0.75)');
-    // Subtle concentric courtyard paving ring
-    g.strokeStyle = P2.rgba(C.stone, 0.3);
-    g.lineWidth = 0.08 * ppu;
-    g.beginPath();
-    g.ellipse(X(cx), Z(cz), rx * 0.72 * ppu, rz * 0.72 * ppu, 0, 0, Math.PI * 2);
-    g.stroke();
+    torn(pts, P2.rgba('#e3e7e2', 0.88), 'rgba(248,250,248,0.75)');
   };
 
   if (flags.TEST) {
-    plaza(1.5, -5.5, 9.5, 7.2);
+    paverPlaza(-2.5, -5.5, 13, 9.5);
   } else {
-    plaza(LANDMARKS.about.x, LANDMARKS.about.z + 0.4, 5.8, 4.6);
-    plaza(LANDMARKS['xr-teaching'].x, LANDMARKS['xr-teaching'].z, 5.0, 4.4);
-    plaza(LANDMARKS['traffic-safety'].x, LANDMARKS['traffic-safety'].z, 5.8, 5.0);
-    plaza(LANDMARKS['medical-patents'].x, LANDMARKS['medical-patents'].z, 5.2, 4.4);
-    plaza(LANDMARKS['awards-pubs'].x, LANDMARKS['awards-pubs'].z, 4.8, 4.3);
-    plaza(LANDMARKS.contact.x, LANDMARKS.contact.z, 3.8, 3.4);
+    // Interlocking stone courtyard in front of Tzu Chi Main Hall (Image #1)
+    paverPlaza(LANDMARKS.about.x - 1.2, LANDMARKS.about.z + 1.2, 12.6, 8.2);
+    softPlaza(LANDMARKS['xr-teaching'].x, LANDMARKS['xr-teaching'].z, 5.0, 4.3);
+    softPlaza(LANDMARKS['traffic-safety'].x, LANDMARKS['traffic-safety'].z, 5.2, 4.6);
+    softPlaza(LANDMARKS['medical-patents'].x, LANDMARKS['medical-patents'].z, 4.9, 4.2);
+    softPlaza(LANDMARKS['awards-pubs'].x, LANDMARKS['awards-pubs'].z, 4.7, 4.2);
+    softPlaza(LANDMARKS.contact.x, LANDMARKS.contact.z, 3.6, 3.2);
   }
 
-  // Main curving Campus Research Avenue & Traffic-Safety Test Track
-  const halfRoad = (z) => 1.85 + Math.sin(z * 0.28) * 0.14;
-  // Ochre cycling shoulder along left edge of track
-  torn(band((z) => roadX(z) - halfRoad(z) - 0.32, () => 0.48), P2.rgba(C.bikeLane, 0.72), 'rgba(250,242,226,0.55)');
-  // Cream curb border
-  torn(band(roadX, (z) => halfRoad(z) + 0.28), C.laneCream, 'rgba(252,246,234,0.65)');
-  // Paper-asphalt surface
-  torn(band(roadX, halfRoad), C.asphalt, 'rgba(248,242,228,0.35)');
-  // Worn lighter center glaze
-  ribbon(roadX, 1.4, P2.rgba(C.asphaltEdge, 0.25), undefined, undefined, 0.15);
+  // --- D. Curving Campus Research Avenue & Traffic Safety Test Track ---
+  const halfRoad = (z) => 1.75 + Math.sin(z * 0.28) * 0.12;
+  torn(band((z) => roadX(z) - halfRoad(z) - 0.3, () => 0.44), P2.rgba(C.bikeLane, 0.72), 'rgba(246,246,242,0.55)');
+  torn(band(roadX, (z) => halfRoad(z) + 0.25), C.laneCream, 'rgba(248,250,248,0.7)');
+  torn(band(roadX, halfRoad), C.asphalt, 'rgba(240,244,246,0.35)');
+  ribbon(roadX, 1.3, P2.rgba(C.asphaltEdge, 0.24), undefined, undefined, 0.14);
 
-  // Dashed cream center lane line along the track
-  g.strokeStyle = P2.rgba(C.laneCream, 0.85);
-  g.lineWidth = 0.16 * ppu;
-  g.setLineDash([0.9 * ppu, 0.85 * ppu]);
+  g.strokeStyle = P2.rgba(C.laneCream, 0.88);
+  g.lineWidth = 0.15 * ppu;
+  g.setLineDash([0.85 * ppu, 0.8 * ppu]);
   g.beginPath();
-  for (let z = H.bounds.z0; z <= H.bounds.z1; z += 0.5) {
-    (z === H.bounds.z0 ? g.moveTo : g.lineTo).call(g, X(roadX(z)), Z(z));
+  for (let z = z0; z <= z1; z += 0.5) {
+    (z === z0 ? g.moveTo : g.lineTo).call(g, X(roadX(z)), Z(z));
   }
   g.stroke();
   g.setLineDash([]);
 
-  // Secondary branch walkway linking Main Hall <-> Traffic Lab & Medical Pavilion
   if (!flags.TEST) {
-    const branchPts = [
-      [LANDMARKS['xr-teaching'].x + 2.5, LANDMARKS['xr-teaching'].z + 1.5],
-      [-7.2, -7.2],
-      [LANDMARKS.about.x, LANDMARKS.about.z + 2.6],
-      [6.5, -2.6],
-      [LANDMARKS['traffic-safety'].x - 2.6, LANDMARKS['traffic-safety'].z + 0.6],
-    ];
-    const smoothBranch = P2.pathLine(branchPts, { step: 0.45 }).pts;
-    torn(H.bounds ? smoothBranch && (() => {
-      const Lf = [], Rt = [];
-      smoothBranch.forEach(([x, z], i) => {
-        const [ax, az] = smoothBranch[Math.max(0, i - 1)];
-        const [bx, bz] = smoothBranch[Math.min(smoothBranch.length - 1, i + 1)];
-        const tx = bx - ax, tz = bz - az, n = Math.hypot(tx, tz) || 1;
-        Lf.push([x - (tz / n) * 0.9, z + (tx / n) * 0.9]);
-        Rt.push([x + (tz / n) * 0.9, z - (tx / n) * 0.9]);
-      });
-      return [...Lf, ...Rt.reverse()];
-    })() : [], C.plaza, 'rgba(252,246,232,0.6)');
-
-    // Pedestrian crosswalk stripes at two key campus intersections
     const drawCrosswalk = (zCross) => {
       const cx = roadX(zCross);
       const dx = roadX(zCross + 0.5) - roadX(zCross - 0.5);
@@ -168,53 +218,53 @@ H.printGround(({ g, ppu, X, Z, rnd, washes, torn, band, ribbon, drifts }) => {
       g.save();
       g.translate(X(cx), Z(zCross));
       g.rotate(-ang);
-      g.fillStyle = P2.rgba(C.laneCream, 0.9);
+      g.fillStyle = P2.rgba(C.laneCream, 0.92);
       for (let i = -3; i <= 3; i++) {
-        g.fillRect((i * 0.48 - 0.14) * ppu, -0.55 * ppu, 0.28 * ppu, 1.1 * ppu);
+        g.fillRect((i * 0.46 - 0.13) * ppu, -0.52 * ppu, 0.26 * ppu, 1.04 * ppu);
       }
       g.restore();
     };
-    drawCrosswalk(2.2);
-    drawCrosswalk(-10.8);
+    drawCrosswalk(1.5);
+    drawCrosswalk(-10.2);
   }
 
-  // Fine paper grit on the road + scattered grass & blossom ticks in drifts
+  // Campus grass ticks & blossoms ONLY on land side (keep pebbles & ocean clean!)
   drifts((x, y) => {
+    const wx = x / ppu + H.bounds.x0;
+    const wz = y / ppu + H.bounds.z0;
+    if (wx > shoreX(wz) - 5.8) return;
     if (rnd() < 0.78) {
-      g.strokeStyle = P2.rgba(rnd() < 0.5 ? '#6e835c' : '#8a9c6d', 0.65);
+      g.strokeStyle = P2.rgba(rnd() < 0.5 ? '#5c8256' : '#7b9c6c', 0.62);
       g.lineWidth = 1.4;
       g.beginPath(); g.moveTo(x, y); g.lineTo(x + (rnd() - 0.5) * 3, y - 4.5 - rnd() * 4); g.stroke();
     } else {
       g.fillStyle = rnd() < 0.65 ? C.blossom : C.coralAccent;
       for (let q = 0; q < 5; q++) {
         const t = (q / 5) * Math.PI * 2;
-        g.beginPath(); g.arc(x + Math.cos(t) * 2.0, y + Math.sin(t) * 2.0, 1.45, 0, 7); g.fill();
+        g.beginPath(); g.arc(x + Math.cos(t) * 1.9, y + Math.sin(t) * 1.9, 1.4, 0, 7); g.fill();
       }
     }
   });
 });
 
-// ---- 4. Interactive hit targets & scene construction ---------------------------------------------------------------
+// ---- 4. Scene Assembly ---------------------------------------------------------------------------------------------
 const clickables = [];
 const registerClickable = (group, chapterId) => {
-  group.traverse((obj) => {
-    if (obj.isMesh) obj.userData.chapterId = chapterId;
-  });
+  group.traverse((obj) => { if (obj.isMesh) obj.userData.chapterId = chapterId; });
   clickables.push(group);
 };
 
 const rnd = P2.rng(404);
 const LIFE = { flowers: [] };
+const clouds = [];
 
 if (flags.TEST) {
-  // Workflow step 2: single-card & landmark material proof (?test)
-  const hall = buildMainHall({ paper: H.paper, print: H.cardOpts(2.5, -7.5), seed: 201 });
-  H.glowing(popup(null, null, { node: hall.node, height: hall.height, x: 2.5, z: -7.5, yaw: -0.22 }).group);
-  popup(...camphorTree(rnd), { x: -4.2, z: -6.5, cross: true, sway: 0.7 });
-  const sh = floweringShrubNode(rnd, H.cardOpts(6.2, -3.8));
-  popup(null, null, { node: sh.node, height: sh.height, x: 6.2, z: -3.8, sway: 0.5 });
-  popup(...miniCar(C.safetyAmber), { x: -1.8, z: -2.2, yaw: 0.25 });
-  popup(...trafficSignal(), { x: -4.8, z: -2.6, cross: 'half-front', second: { pts: [[-0.5, 0], [0.5, 0], [0.18, 1.2], [-0.18, 1.2]], ymax: 1.2 } });
+  const hall = buildTzuChiMainHall({ paper: H.paper, print: H.cardOpts(-2, -6), seed: 201 });
+  const h = popup(null, null, { node: hall.node, height: hall.height, x: -2, z: -6, yaw: -0.1 });
+  H.glowing(h.group);
+  popup(...campusFlags(), { parent: hall.node.userData.top, x: 1.5, z: -0.4, yaw: 0.1, order: h.order + 0.5 });
+  popup(...pebbleCairn(rnd, 8), { x: 8.5, z: -3.5, scale: 1.3 });
+  popup(...camphorTree(rnd), { x: -7.5, z: -5.5, cross: true, sway: 0.7 });
 } else {
   buildWorld();
 }
@@ -223,176 +273,205 @@ function buildWorld() {
   const keepOut = [];
   const sightBoxes = [];
   const mark = (x, z, r) => keepOut.push([x, z, r]);
-  const clearFront = (x, z, hw = 4.2, depth = 6.5) => sightBoxes.push([x - hw, x + hw, z, z + depth]);
+  const clearFront = (x, z, hw = 4.2, depth = 6.8) => sightBoxes.push([x - hw, x + hw, z, z + depth]);
   const inSightCorridor = (x, z) => sightBoxes.some(([x0, x1, z0, z1]) => x > x0 && x < x1 && z > z0 && z < z1);
   const roadDist = (x, z) => {
     let d = 1e9;
     for (let s = -5; s <= 5; s += 0.3) d = Math.min(d, Math.hypot(x - roadX(z + s), s));
     return d;
   };
+  const onCampusLand = (x, z) => x < shoreX(z) - 5.6;
   const free = (x, z, m = 0) =>
-    roadDist(x, z) > 2.85 + m && keepOut.every(([hx, hz, r]) => Math.hypot(x - hx, z - hz) > r + m);
-  // Reserve clear sightline corridors in front (+z) of every landmark so no tall tree blocks any facade
+    onCampusLand(x, z) && roadDist(x, z) > 2.75 + m && keepOut.every(([hx, hz, r]) => Math.hypot(x - hx, z - hz) > r + m);
+
   for (const L of Object.values(LANDMARKS)) clearFront(L.x, L.z, L.r * 0.85, 6.8);
 
-  // ---- A. 6 Interactive Landmarks (each clickable to glide camera & open Paper Detail Sheet) ----
+  // ---- A. 6 Interactive Landmarks ----
 
-  // 1. Main Academic Hall (About Me)
+  // 1. Tzu Chi University Main Hall + Left Academic Wing + 3 Roof Flagpoles (Image #1!)
   {
     const { x, z } = LANDMARKS.about;
-    const hall = buildMainHall({ paper: H.paper, print: H.cardOpts(x, z), seed: 201 });
-    const h = popup(null, null, { node: hall.node, height: hall.height, x, z, yaw: -0.14, solid: hall.solid });
-    H.glowing(h.group);
-    H.lamp(x, 2.5, z + 2.8, 1.0, 12);
+    const hall = buildTzuChiMainHall({ paper: H.paper, print: H.cardOpts(x, z), seed: 201 });
+    const h = popup(null, null, { node: hall.node, height: hall.height, x, z, yaw: -0.08, solid: hall.solid });
+    H.glowing(h.group); H.lamp(x, 2.5, z + 2.8, 1.0, 12);
     registerClickable(h.group, 'about');
-    mark(x, z, 5.2);
-    // Entrance directional sign, bench & campus lamp
-    const sign = popup(...directionalSign(), { x: x - 4.1, z: z + 2.4, yaw: 0.22 });
+
+    // Rooftop 3 flagpoles riding on Main Hall roof
+    const flg = popup(...campusFlags(), {
+      parent: hall.node.userData.top,
+      x: 1.6, z: -0.4, yaw: 0.08, order: h.order + 0.55,
+    });
+    registerClickable(flg.group, 'about');
+
+    // Stepped taller left academic wing (Image #1 left block!)
+    const wing = buildTzuChiSideWing({ paper: H.paper, print: H.cardOpts(x - 5.1, z - 0.5), seed: 205 });
+    const wh = popup(null, null, { node: wing.node, height: wing.height, x: x - 5.1, z: z - 0.5, yaw: 0.16, solid: wing.solid });
+    H.glowing(wh.group);
+    registerClickable(wh.group, 'about');
+
+    // Trimmed green courtyard shrubs & stone boulder right in front-right of Main Hall (Image #1!)
+    const sh1 = floweringShrubNode(rnd, H.cardOpts(x + 2.4, z + 2.5));
+    popup(null, null, { node: sh1.node, height: sh1.height, x: x + 2.4, z: z + 2.5, scale: 0.82, sway: 0.4 });
+    popup(...coastalRock(rnd), { x: x + 3.9, z: z + 2.8, scale: 0.65 });
+    const sign = popup(...directionalSign(), { x: x - 4.4, z: z + 2.7, yaw: 0.22 });
     registerClickable(sign.group, 'about');
-    popup(...campusBench(), { x: x + 3.8, z: z + 2.4, yaw: -0.25 });
-    const lm = popup(...campusLamp(), { x: x + 3.2, z: z + 3.5, scale: 1.1 });
-    H.glowing(lm.group); H.lamp(x + 3.2, 3.4, z + 3.5, 0.7, 9);
-    const fl = popup(...flowerBed(rnd), { x: x - 3.6, z: z + 3.4, yaw: 0.15, sway: 0.45 });
-    LIFE.flowers.push([x - 3.6, z + 3.4]);
-    void fl;
-    mark(x, z + 2.6, 3.8);
+    const lm = popup(...campusLamp(), { x: x + 4.2, z: z + 1.4, scale: 1.05 });
+    H.glowing(lm.group); H.lamp(x + 4.2, 3.2, z + 1.4, 0.7, 9);
+    mark(x, z, 5.4);
+    mark(x - 5.1, z - 0.5, 3.5);
+    mark(x, z + 2.6, 4.0);
   }
 
   // 2. XR & Volumetric Studio (Expertise & Teaching)
   {
     const { x, z } = LANDMARKS['xr-teaching'];
     const studio = buildXRStudio({ paper: H.paper, print: H.cardOpts(x, z), seed: 211 });
-    const h = popup(null, null, { node: studio.node, height: studio.height, x, z, yaw: 0.24, solid: studio.solid });
-    H.glowing(h.group);
-    H.lamp(x, 2.4, z + 2.5, 0.9, 11);
+    const h = popup(null, null, { node: studio.node, height: studio.height, x, z, yaw: 0.22, solid: studio.solid });
+    H.glowing(h.group); H.lamp(x, 2.4, z + 2.5, 0.9, 11);
     registerClickable(h.group, 'xr-teaching');
-    // Slotted XR beacon antenna riding on the studio's flat roof lid
     const beacon = popup(...xrBeaconMast(), {
-      parent: studio.node.userData.top,
-      x: 1.35, z: -0.6, cross: true, yaw: 0.45, order: h.order + 0.6,
+      parent: studio.node.userData.top, x: 1.3, z: -0.5, cross: true, yaw: 0.45, order: h.order + 0.6,
     });
     registerClickable(beacon.group, 'xr-teaching');
-    // Volumetric dome slices right beside the studio (representing 3D/4D volumetric capture studio)
     const domePaint = (i) => (P) => {
       const col = P2.shade(C.xrSlateLight, -0.14 + i * 0.08);
-      P.gradient(P2.shade(col, 0.14), P2.shade(col, -0.14), 0.5);
-      P.felt(0.35);
+      P.gradient(P2.shade(col, 0.14), P2.shade(col, -0.14), 0.5); P.felt(0.35);
       P.marks('panel', { color: P2.shade(C.xrSlate, -0.35), alpha: 0.4, size: 0.14, light: P2.rgba(C.xrGold, 0.55) });
-      P.innerShade(C.ink, { alpha: 0.28, blurPx: 6 });
+      P.innerShade(C.ink, { alpha: 0.26, blurPx: 6 });
     };
-    const domeHandles = H.dome(x - 4.3, z + 1.1, {
-      r: 2.3, h: 2.5, n: 4, yaw: 0.2,
-      paint: [domePaint(0), domePaint(1), domePaint(2), domePaint(3)],
-    });
+    const domeHandles = H.dome(x - 4.2, z + 1.0, { r: 2.2, h: 2.4, n: 4, yaw: 0.2, paint: [domePaint(0), domePaint(1), domePaint(2), domePaint(3)] });
     domeHandles.forEach((dh) => registerClickable(dh.group, 'xr-teaching'));
-    // XR Wayfinding Totem at studio plaza
-    const totem = popup(...xrTotem(), { x: x + 3.4, z: z + 2.2, yaw: -0.25 });
+    const totem = popup(...xrTotem(), { x: x + 3.2, z: z + 2.1, yaw: -0.25 });
     registerClickable(totem.group, 'xr-teaching');
-    mark(x, z, 5.4);
-    mark(x - 4.3, z + 1.1, 3.2);
+    mark(x, z, 5.2); mark(x - 4.2, z + 1.0, 3.1);
   }
 
-  // 3. Traffic Safety Simulator Bay (Projects & Mobility Research)
+  // 3. Traffic Safety Simulator Bay (Projects & Mobility)
   {
     const { x, z } = LANDMARKS['traffic-safety'];
     const bay = buildTrafficLab({ paper: H.paper, print: H.cardOpts(x, z), seed: 221 });
-    const h = popup(null, null, { node: bay.node, height: bay.height, x, z, yaw: -0.28, solid: bay.solid });
-    H.glowing(h.group);
-    H.lamp(x - 1.5, 2.2, z + 2.5, 0.9, 11);
+    const h = popup(null, null, { node: bay.node, height: bay.height, x, z, yaw: -0.24, solid: bay.solid });
+    H.glowing(h.group); H.lamp(x - 1.5, 2.2, z + 2.5, 0.9, 11);
     registerClickable(h.group, 'traffic-safety');
-    mark(x, z, 5.6);
+    mark(x, z, 5.4);
 
-    // Signature Traffic Safety props right at the test track apron
-    const car = popup(...miniCar(C.safetyAmber), { x: x - 4.6, z: z + 2.2, yaw: 0.18, scale: 1.05 });
-    const scooter = popup(...miniScooter(C.terracotta), { x: x - 1.5, z: z + 3.4, yaw: -0.22, scale: 1.05 });
-    const bike = popup(...miniBicycle(C.xrSlate), { x: x + 2.4, z: z + 3.0, yaw: -0.15, scale: 1.05 });
+    const car = popup(...miniCar(C.safetyAmber), { x: x - 4.0, z: z + 2.3, yaw: 0.18, scale: 1.02 });
+    const scooter = popup(...miniScooter(C.awardCrimson), { x: x - 1.1, z: z + 3.3, yaw: -0.2, scale: 1.02 });
+    const bike = popup(...miniBicycle(C.xrSlate), { x: x + 2.2, z: z + 2.9, yaw: -0.14, scale: 1.02 });
     const sig = popup(...trafficSignal(), {
-      x: x - 5.2, z: z - 1.2, yaw: -0.15, cross: 'half-front',
+      x: x - 4.5, z: z - 1.0, yaw: -0.15, cross: 'half-front',
       second: { pts: [[-0.5, 0], [0.5, 0], [0.18, 1.3], [-0.18, 1.3]], ymax: 1.3 },
     });
-    const cone1 = popup(...safetyCone(), { x: x - 3.6, z: z + 3.6, scale: 0.95 });
-    const cone2 = popup(...safetyCone(), { x: x + 0.5, z: z + 3.8, scale: 0.9 });
+    const cone1 = popup(...safetyCone(), { x: x - 3.0, z: z + 3.5, scale: 0.92 });
+    const cone2 = popup(...safetyCone(), { x: x + 0.6, z: z + 3.7, scale: 0.88 });
     [car, scooter, bike, sig, cone1, cone2].forEach((p) => registerClickable(p.group, 'traffic-safety'));
-    mark(x - 2.2, z + 2.6, 4.4);
+    mark(x - 1.5, z + 2.6, 4.2);
   }
 
-  // 4. Medical Digital Humanities & ECMO Pavilion (Medical Projects & Patents)
+  // 4. Medical Digital Humanities & ECMO Pavilion (Overlooking Qixingtan Bay)
   {
     const { x, z } = LANDMARKS['medical-patents'];
     const med = buildMedicalPavilion({ paper: H.paper, print: H.cardOpts(x, z), seed: 231 });
-    const h = popup(null, null, { node: med.node, height: med.height, x, z, yaw: -0.26, solid: med.solid });
-    H.glowing(h.group);
-    H.lamp(x, 2.4, z + 2.4, 0.9, 11);
+    const h = popup(null, null, { node: med.node, height: med.height, x, z, yaw: -0.22, solid: med.solid });
+    H.glowing(h.group); H.lamp(x, 2.4, z + 2.4, 0.9, 11);
     registerClickable(h.group, 'medical-patents');
-    mark(x, z, 5.2);
-
-    // Calm healing garden beside the medical pavilion
-    popup(...campusBench(), { x: x - 3.6, z: z + 2.2, yaw: 0.25 });
-    const lm = popup(...campusLamp(), { x: x + 3.5, z: z + 2.0, scale: 1.05 });
-    H.glowing(lm.group); H.lamp(x + 3.5, 3.2, z + 2.0, 0.65, 9);
-    popup(...flowerBed(rnd), { x: x + 2.8, z: z + 3.2, yaw: -0.2, sway: 0.45 });
-    LIFE.flowers.push([x + 2.8, z + 3.2]);
-    mark(x, z + 2.2, 3.8);
+    mark(x, z, 5.0);
+    popup(...campusBench(), { x: x - 3.3, z: z + 2.1, yaw: 0.22 });
+    const lm = popup(...campusLamp(), { x: x + 3.2, z: z + 1.9, scale: 1.05 });
+    H.glowing(lm.group); H.lamp(x + 3.2, 3.2, z + 1.9, 0.65, 9);
+    popup(...flowerBed(rnd), { x: x + 2.2, z: z + 3.1, yaw: -0.2, sway: 0.45 });
+    LIFE.flowers.push([x + 2.2, z + 3.1]);
+    mark(x, z + 2.2, 3.6);
   }
 
-  // 5. National Innovation Honor Pavilion (2025 & 2026 Awards + Full Publications)
+  // 5. National Innovation Honor Pavilion + Star-Crest Trophy
   {
     const { x, z } = LANDMARKS['awards-pubs'];
     const pav = buildHonorPavilion({ paper: H.paper, print: H.cardOpts(x, z), seed: 241 });
     const h = popup(null, null, { node: pav.node, height: pav.height, x, z, yaw: 0.16, solid: pav.solid });
-    H.glowing(h.group);
-    H.lamp(x, 2.2, z + 2.2, 0.9, 10);
+    H.glowing(h.group); H.lamp(x, 2.2, z + 2.2, 0.9, 10);
     registerClickable(h.group, 'awards-pubs');
-
-    // Stepped-relief National Innovation Trophy Monument + Open Publication Lectern
     const trophy = buildAwardTrophy({ paper: H.paper, seed: 249 });
-    const th = popup(null, null, { node: trophy.node, height: trophy.height, x: x + 3.6, z: z + 1.8, yaw: -0.22, scale: 1.15 });
-    const lect = popup(...bookLectern(), { x: x - 3.3, z: z + 2.3, yaw: 0.26, scale: 1.05 });
-    registerClickable(th.group, 'awards-pubs');
-    registerClickable(lect.group, 'awards-pubs');
-    popup(...flowerBed(rnd), { x: x + 1.0, z: z + 3.6, yaw: 0.1, sway: 0.45 });
-    LIFE.flowers.push([x + 1.0, z + 3.6]);
-    mark(x, z, 5.2);
-    mark(x + 2.2, z + 2.4, 3.2);
+    const th = popup(null, null, { node: trophy.node, height: trophy.height, x: x + 3.4, z: z + 1.7, yaw: -0.22, scale: 1.15 });
+    const lect = popup(...bookLectern(), { x: x - 3.2, z: z + 2.2, yaw: 0.24, scale: 1.05 });
+    registerClickable(th.group, 'awards-pubs'); registerClickable(lect.group, 'awards-pubs');
+    popup(...flowerBed(rnd), { x: x + 0.9, z: z + 3.4, yaw: 0.1, sway: 0.45 });
+    LIFE.flowers.push([x + 0.9, z + 3.4]);
+    mark(x, z, 5.0); mark(x + 2.0, z + 2.2, 3.0);
   }
 
-  // 6. Campus Post & Info Kiosk (Contact & Privacy)
+  // 6. Campus Post & Info Kiosk
   {
     const { x, z } = LANDMARKS.contact;
     const kiosk = buildPostKiosk({ paper: H.paper, print: H.cardOpts(x, z), seed: 251 });
-    const h = popup(null, null, { node: kiosk.node, height: kiosk.height, x, z, yaw: -0.1, solid: kiosk.solid });
-    H.glowing(h.group);
-    H.lamp(x, 2.0, z + 1.8, 0.75, 9);
+    const h = popup(null, null, { node: kiosk.node, height: kiosk.height, x, z, yaw: -0.08, solid: kiosk.solid });
+    H.glowing(h.group); H.lamp(x, 2.0, z + 1.8, 0.75, 9);
     registerClickable(h.group, 'contact');
-    const pb = popup(...postBox(), { x: x - 2.6, z: z + 1.4, yaw: 0.25, scale: 1.05 });
+    const pb = popup(...postBox(), { x: x - 2.5, z: z + 1.3, yaw: 0.24, scale: 1.05 });
     registerClickable(pb.group, 'contact');
-    popup(...campusBench(), { x: x + 2.8, z: z + 1.2, yaw: -0.3 });
-    mark(x, z, 4.2);
+    popup(...campusBench(), { x: x + 2.6, z: z + 1.2, yaw: -0.28 });
+    mark(x, z, 4.0);
   }
 
-  // ---- B. Hualien Coastal Mountain Ridges (nested curved sails via H.stack — never blocks of terrain) ----
-  const addRidge = (x, z, w, h, yaw = 0) => {
+  // ---- B. Qixingtan Stacked Pebble Cairns (疊石 — Image #2!) right along the pebble beach ----
+  const cairnSpots = [
+    [shoreX(4.8) - 2.6, 4.8, 9, 1.35, -0.18],   // Hero prominent Qixingtan cairn near foreground right!
+    [shoreX(3.6) - 4.1, 3.6, 6, 0.95, 0.22],    // Companion smaller cairn beside hero
+    [shoreX(-3.2) - 2.4, -3.2, 8, 1.18, -0.12], // Mid-beach cairn overlooking surf
+    [shoreX(-9.5) - 2.2, -9.5, 7, 1.05, 0.15],  // Upper-beach cairn near Medical Pavilion
+    [shoreX(9.2) - 2.8, 9.2, 8, 1.25, -0.2],    // Foreground beach cairn
+  ];
+  for (const [cx, cz, stones, sc, yaw] of cairnSpots) {
+    popup(...pebbleCairn(rnd, stones), { x: cx, z: cz, yaw, scale: sc });
+    // Scattered smooth beach boulders beside each cairn
+    popup(...coastalRock(rnd), { x: cx - 1.4, z: cz + 0.8, yaw: 0.2, scale: 0.45 * sc });
+    popup(...coastalRock(rnd), { x: cx + 1.2, z: cz + 0.5, yaw: -0.25, scale: 0.36 * sc });
+    mark(cx, cz, 2.2);
+  }
+
+  // ---- C. Qingshui Coastal Cliffs (清水斷崖 — Images #3 & #4!) plunging toward the Pacific bay ----
+  const addQingshuiCliff = (x, z, w, h, yaw = 0) => {
     const layers = [0, 1, 2, 3].map((k) => ({
-      pts: P2.roughen(ridgePts(w * (1 - k * 0.11), h * (1 - k * 0.18), 0.15 + (k % 2 ? 0.08 : -0.05)), rnd),
-      paint: paintMountainSail(k === 0 ? C.hillFar : k === 1 ? C.hillMid : C.hillNear),
-      d: (k - 1.5) * 0.7,
-      dx: (k - 1.5) * 0.55,
+      pts: P2.roughen(cliffPts(w * (1 - k * 0.1), h * (1 - k * 0.16), 0.18 + k * 0.08), rnd),
+      paint: paintQingshuiCliff(k),
+      d: (k - 1.5) * 0.8,
+      dx: (k - 1.5) * 0.6,
     }));
     H.stack(x, z, layers, { yaw });
-    mark(x, z, w * 0.52);
+    mark(x, z, w * 0.5);
   };
-  addRidge(-28, -22, 13, 8.8, 0.18);
-  addRidge(-8, -26, 14, 9.5, -0.08);
-  addRidge(16, -27, 13, 8.6, -0.18);
-  addRidge(30, -18, 11, 7.6, -0.25);
-  addRidge(-31, -4, 10, 6.8, 0.24);
-  addRidge(29, -3, 10, 6.4, -0.22);
+  addQingshuiCliff(-24, -22, 16, 12.6, 0.16);
+  addQingshuiCliff(-9, -23.5, 18, 14.0, 0.06);
+  addQingshuiCliff(4.5, -23.0, 15, 11.8, -0.1);
+  addQingshuiCliff(-31, -8, 12, 9.2, 0.24);
 
-  // Extra traffic-safety vehicles along the curving avenue
-  popup(...miniBicycle(C.medTeal), { x: roadX(-3.2) - 1.8, z: -3.2, yaw: 0.35 });
-  popup(...miniScooter(C.xrSlateLight), { x: roadX(9.5) + 1.4, z: 9.5, yaw: -0.28 });
+  // ---- D. Fluffy Cut-Paper Cumulus Clouds floating over Qingshui Cliffs & Pacific Bay (藍天白雲!) ----
+  const cloudDefs = [
+    [-19, 7.6, -18.5, 8.2, 3.6, 0.32],
+    [-4.5, 8.6, -19.8, 9.2, 4.1, 0.26],
+    [12.5, 7.4, -18.0, 8.8, 3.9, 0.35],
+    [22.0, 6.8, -11.5, 8.2, 3.6, 0.28],
+    [23.5, 6.2, -2.5,  7.4, 3.3, 0.24],
+  ];
+  for (let i = 0; i < cloudDefs.length; i++) {
+    const [cx, cy, cz, cw, ch, spd] = cloudDefs[i];
+    const [pts, paint] = paperCloud(rnd, cw, ch);
+    const card = makeCard(pts, {
+      paint, paper: H.paper, thickness: 0.09, edgeWidth: 0.08, pxPerUnit: 30,
+      seed: 900 + i * 17, back: 'mirror', folds: [], contact: { amount: 0, height: 0 },
+    });
+    card.castShadow = false; // high clouds don't drop harsh ground-contact box shadows
+    card.position.set(cx, cy, cz);
+    card.rotation.y = (i % 2 ? -0.1 : 0.1);
+    H.scene.add(card);
+    clouds.push({ mesh: card, baseX: cx, speed: spd, phase: i * 1.4 });
+  }
 
-  // ---- C. Dense, Varied Campus Groups (4-8 DIFFERENT pieces per group, packed sharp band, zero stamped repeats) ----
+  // Extra coastal mobility vehicles along the avenue
+  popup(...miniBicycle(C.medTeal), { x: roadX(-3.0) - 1.7, z: -3.0, yaw: 0.32 });
+  popup(...miniScooter(C.xrSlateLight), { x: roadX(8.6) + 1.3, z: 8.6, yaw: -0.26 });
+
+  // ---- E. Campus Courtyard Clusters & Lush Hualien Groves (only on campus land, never in the sea!) ----
   const PROP_GEN = {
     shrub: (x, z, yaw, scale) => {
       const sh = floweringShrubNode(rnd, H.cardOpts(x, z, scale, null, RES));
@@ -406,41 +485,36 @@ function buildWorld() {
     rock: (x, z, yaw, scale) => popup(...coastalRock(rnd), { x, z, yaw, scale }),
     bench: (x, z, yaw, scale) => popup(...campusBench(), { x, z, yaw, scale }),
     lamp: (x, z, yaw, scale) => {
-      const h = popup(...campusLamp(), { x, z, yaw, scale });
-      H.glowing(h.group);
-      return h;
+      const h = popup(...campusLamp(), { x, z, yaw, scale }); H.glowing(h.group); return h;
     },
     sign: (x, z, yaw, scale) => popup(...directionalSign(), { x, z, yaw, scale }),
-    bike: (x, z, yaw, scale) => popup(...miniBicycle(rnd() < 0.5 ? C.xrSlate : C.terracotta), { x, z, yaw, scale }),
+    bike: (x, z, yaw, scale) => popup(...miniBicycle(rnd() < 0.5 ? C.xrSlate : C.awardCrimson), { x, z, yaw, scale }),
   };
 
   function placeGroup(x, z, kinds, size = 1) {
-    clusterLayout(x, z, { n: kinds.length, size: size * 5.2, seed: Math.round(x * 17 + z * 11) & 1023 }).forEach((c, i) => {
+    clusterLayout(x, z, { n: kinds.length, size: size * 5.0, seed: Math.round(x * 17 + z * 11) & 1023 }).forEach((c, i) => {
       if (!free(c.x, c.z, 0.25)) return;
       PROP_GEN[kinds[i]](c.x, c.z, c.yaw, c.scale * size);
     });
   }
 
-  // Hand-placed campus courtyard clusters around landmarks & along avenue clearings
   const clusters = [
-    [-8.5, -14.5, ['shrub', 'rock', 'flowers', 'tuft']],
-    [5.5, -15.5,  ['shrub', 'flowers', 'bench', 'tuft']],
-    [6.5, -6.8,   ['shrub', 'flowers', 'tuft', 'lamp']],
-    [-8.2, -3.4,  ['shrub', 'flowers', 'bike', 'tuft']],
-    [-21.5, -3.2, ['shrub', 'rock', 'flowers', 'tuft', 'bench']],
-    [20.5, -7.8,  ['shrub', 'rock', 'flowers', 'tuft']],
-    [20.5, 5.2,   ['shrub', 'flowers', 'rock', 'tuft']],
-    [-19.5, 6.2,  ['shrub', 'flowers', 'bench', 'tuft']],
-    [-4.5, 8.8,   ['shrub', 'flowers', 'tuft', 'sign']],
-    [9.2, 8.8,    ['shrub', 'rock', 'tuft', 'flowers']],
+    [-11.8, -14.8, ['shrub', 'rock', 'flowers', 'tuft']],
+    [-18.5, -14.6, ['shrub', 'flowers', 'rock', 'tuft']],
+    [-4.2, -15.4,  ['shrub', 'flowers', 'bench', 'tuft']],
+    [-10.8, -2.4,  ['shrub', 'flowers', 'bike', 'tuft']],
+    [-22.5, -3.2,  ['shrub', 'rock', 'flowers', 'tuft', 'bench']],
+    [-20.5, 6.2,   ['shrub', 'flowers', 'bench', 'tuft']],
+    [-9.5, 8.2,    ['shrub', 'flowers', 'tuft', 'sign']],
+    [3.8, 7.6,     ['shrub', 'rock', 'tuft', 'flowers']],
+    [10.2, -5.2,   ['shrub', 'rock', 'tuft', 'bench']], // Coastal overlook bench facing Qixingtan!
   ];
   for (const [cx, cz, kinds] of clusters) {
-    placeGroup(cx, cz, kinds, 0.92);
-    mark(cx, cz, 2.8);
+    placeGroup(cx, cz, kinds, 0.9);
+    mark(cx, cz, 2.6);
   }
 
-  // ---- D. Trees & Dense Background / Foreground Fill (camphor & coastal cypress in 6+ seeded variants) ----
-  // Pre-build 6 reusable tree print variants per species for snappy build time + zero stamped clones
+  // Pre-build 6 camphor & 5 cypress variants for crisp speed + rich variety
   const camphorPool = Array.from({ length: 6 }, () => {
     const [pts, paint] = camphorTree(rnd);
     return { pts, materials: H.printed(pts, paint, { res: RES, cross: true }) };
@@ -451,73 +525,81 @@ function buildWorld() {
   });
 
   const placedTrees = [];
-  const treeOk = (x, z, minD = 3.9) =>
+  const treeOk = (x, z, minD = 3.8) =>
     free(x, z, 0.4) && !inSightCorridor(x, z) && placedTrees.every(([tx, tz]) => Math.hypot(x - tx, z - tz) > minD);
 
-  // Structured woodland & campus grove fill covering 16:9 AND 9:16 frames (including far rows & foreground corners)
   const treeRnd = P2.rng(707);
-  for (let z = -48; z <= 18; z += 3.2) {
-    for (let x = -38; x <= 38; x += 3.6) {
-      const px = x + (treeRnd() - 0.5) * 2.6;
-      const pz = z + (treeRnd() - 0.5) * 2.2;
+  for (let z = -46; z <= 18; z += 3.1) {
+    for (let x = -38; x <= 22; x += 3.5) {
+      const px = x + (treeRnd() - 0.5) * 2.5;
+      const pz = z + (treeRnd() - 0.5) * 2.1;
       if (!H.inFrame(px, pz, 0.28, 3)) continue;
-      // Keep the central campus plaza breathable while packing edges & mid-ground groves
-      const inCenter = Math.abs(px) < 18 && pz > -16 && pz < 10;
-      if (inCenter && treeRnd() < 0.52) continue;
-      if (!treeOk(px, pz, inCenter ? 4.8 : 3.6)) continue;
+      if (!onCampusLand(px, pz)) continue;
+      const inCenter = px > -17 && px < 10 && pz > -13 && pz < 9;
+      if (inCenter && treeRnd() < 0.56) continue;
+      if (!treeOk(px, pz, inCenter ? 4.5 : 3.4)) continue;
 
       const isCypress = (pz < -13 && treeRnd() < 0.58) || treeRnd() < 0.34;
       const pool = isCypress ? cypressPool : camphorPool;
       const pick = pool[Math.floor(treeRnd() * pool.length)];
-      const sc = 0.84 + treeRnd() * 0.32;
-      popup(pick.pts, null, { materials: pick.materials, x: px, z: pz, cross: true, scale: sc, sway: 0.72 });
+      const sc = 0.84 + treeRnd() * 0.3;
+      popup(pick.pts, null, { materials: pick.materials, x: px, z: pz, cross: true, scale: sc, sway: 0.7 });
       placedTrees.push([px, pz]);
 
-      // Companion shrub/tuft/rock at tree foot (tight clusters)
-      if (treeRnd() < 0.55) {
-        const ox = px + (treeRnd() - 0.5) * 2.8, oz = pz + 1.1 + treeRnd() * 1.2;
+      if (treeRnd() < 0.52) {
+        const ox = px + (treeRnd() - 0.5) * 2.7, oz = pz + 1.0 + treeRnd() * 1.2;
         if (free(ox, oz, 0.2)) {
           const kind = treeRnd() < 0.42 ? 'shrub' : treeRnd() < 0.75 ? 'tuft' : 'rock';
-          PROP_GEN[kind](ox, oz, (treeRnd() - 0.5) * 0.5, 0.8 + treeRnd() * 0.35);
+          PROP_GEN[kind](ox, oz, (treeRnd() - 0.5) * 0.5, 0.8 + treeRnd() * 0.32);
         }
       }
     }
   }
 
-  // Big foreground blurred cards overlapping the bottom edge (sells the miniature tilt-shift scale!)
-  const fgSpots = [
-    [-21, 14.8, 1.35, false],
-    [-12, 16.0, 1.28, true],
-    [-3.5, 16.5, 1.22, false],
-    [10.5, 15.6, 1.32, false],
-    [19.5, 14.5, 1.35, true],
+  // Big foreground blurred pieces overlapping bottom edge (camphors on campus left, coastal boulders/cairn on beach right)
+  const fgCampus = [
+    [-21, 14.5, 1.32, false],
+    [-11.5, 15.6, 1.26, true],
+    [-2.5, 16.0, 1.2, false],
+    [6.5, 15.2, 1.25, false],
   ];
-  for (const [fx, fz, sc, useCypress] of fgSpots) {
+  for (const [fx, fz, sc, useCypress] of fgCampus) {
     const pool = useCypress ? cypressPool : camphorPool;
     const pick = pool[Math.floor(treeRnd() * pool.length)];
     popup(pick.pts, null, { materials: pick.materials, x: fx, z: fz, cross: true, scale: sc, sway: 0.65 });
-    const sh = floweringShrubNode(rnd, H.cardOpts(fx + 2.2, fz - 0.6, 1.15, null, RES));
-    popup(null, null, { node: sh.node, height: sh.height, x: fx + 2.2, z: fz - 0.6, scale: 1.15, sway: 0.5 });
+    const sh = floweringShrubNode(rnd, H.cardOpts(fx + 2.2, fz - 0.5, 1.12, null, RES));
+    popup(null, null, { node: sh.node, height: sh.height, x: fx + 2.2, z: fz - 0.5, scale: 1.12, sway: 0.5 });
   }
+  // Foreground Qixingtan beach boulders & cairn framing lower-right corner
+  popup(...pebbleCairn(rnd, 7), { x: 15.2, z: 14.2, yaw: -0.15, scale: 1.55 });
+  popup(...coastalRock(rnd), { x: 12.6, z: 14.8, yaw: 0.2, scale: 1.25 });
 }
 
-// ---- 5. Living World (4 bespoke Hualien campus life elements) ------------------------------------------------------
+// ---- 5. Living Hualien World (Seabirds, Camphor Leaves, Butterflies, Gentle Drifting Clouds) -----------------------
 let motionPaused = REDUCED_MOTION;
 let life = null;
 if (!flags.TEST) {
   life = createLife({ scene: H.scene, camera: H.camera, heroHeight: H.heroHeight, seed: 88, wind: [0.88, 0.38] });
-  life.fallers({ count: 38, cut: 'leaf', colors: [C.camphorA, C.camphorB, C.blossom, C.coralAccent], size: [0.18, 0.28], land: 8 });
-  life.flock({ size: 5, height: 3.6, colors: [C.laneCream, '#e8e0ce'] });
-  life.flyers({ count: 7, colors: [C.blossom, C.awardGold, C.coralAccent], anchors: LIFE.flowers.slice(0, 7), roam: 1.5 });
+  life.fallers({ count: 32, cut: 'leaf', colors: [C.camphorA, C.camphorB, C.blossom], size: [0.18, 0.26], land: 8 });
+  life.flock({ size: 6, height: 4.0, colors: [C.skyCloud, '#e2eef6'] }); // White coastal seabirds over Qixingtan!
+  life.flyers({ count: 6, colors: [C.blossom, C.awardGold, C.coralAccent], anchors: LIFE.flowers.slice(0, 6), roam: 1.5 });
   life.cloudShadows({ count: 4 });
   life.reset(H.target);
   H.onStep((t, dt) => {
-    if (!motionPaused) life.update(dt, H.target);
+    if (!motionPaused) {
+      life.update(dt, H.target);
+      for (const cl of clouds) {
+        cl.mesh.position.x = cl.baseX + Math.sin(t * 0.08 * cl.speed + cl.phase) * 2.2;
+      }
+    }
   });
-  H.onRestart(() => life.reset(H.target));
+  H.onRestart(() => {
+    life.reset(H.target);
+    for (const cl of clouds) cl.mesh.position.x = cl.baseX;
+  });
 }
 
-// ---- 6. Chapter / Hotspot Smooth Camera Controller + 3D Raycast Clicking -------------------------------------------
+// ---- 6. Smooth Chapter Camera Controller + 3D Raycasting -----------------------------------------------------------
 const camState = {
   activeChapter: null,
   goalTarget: new THREE.Vector3(...OVERVIEW.target),
@@ -542,8 +624,7 @@ function focusChapter(chapterId) {
   camState.goalDist = ch.cam.dist;
   camState.goalYaw = ch.cam.yaw;
   camState.goalPitch = ch.cam.pitch;
-  camState.dragYaw = 0;
-  camState.dragPitch = 0;
+  camState.dragYaw = 0; camState.dragPitch = 0;
   if (REDUCED_MOTION) {
     camState.curTarget.copy(camState.goalTarget);
     camState.curDist = camState.goalDist;
@@ -598,7 +679,6 @@ if (!flags.TEST) {
     }
   });
 
-  // Pointer drag-to-look + click raycast on 3D landmarks
   const ray = new THREE.Raycaster();
   const ptr = new THREE.Vector2();
   let drag = null;
@@ -652,7 +732,6 @@ if (!flags.TEST) {
 
 H.start();
 
-// Expose clean controller bridge for Paper UI
 window.__campus = {
   H,
   focusChapter,
